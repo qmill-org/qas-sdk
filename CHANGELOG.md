@@ -4,6 +4,20 @@ All notable changes to the QAS SDK will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-07-14
+
+### Breaking Changes
+
+- Removed unintended legacy quantum execution methods from `QASClient`:
+	- `list_devices`
+	- `submit_circuit`
+	- `get_job_results`
+	- `get_job_status`
+
+### Changed
+
+- Clarified SDK scope to circuit compression APIs and related authentication helpers.
+
 ## [0.1.6] - 2026-06-30
 
 ### Fixed
