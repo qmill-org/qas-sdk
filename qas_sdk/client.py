@@ -23,16 +23,7 @@ Example usage:
     result = client.wait_for_job(job['job_id'])
     print(f"Compressed circuit: {result['result']}")
 
-    # Submit circuit for quantum execution
-    execution_job = client.submit_circuit(
-        circuit=circuit,
-        device_arn="arn:aws:braket:::device/quantum-simulator/amazon/sv1",
-        shots=1000
-    )
-
-    # Get job results and status
-    results = client.get_job_results(execution_job['job_id'])
-    status = client.get_job_status(execution_job['job_id'])
+    # For long-running real modes, prefer submit-first flows and fetch status later.
 """
 
 import time
@@ -96,8 +87,7 @@ class QASClient:
     """
     QAS Platform API Client
 
-    Handles authentication and provides methods for circuit compression
-    and quantum device operations.
+    Handles authentication and provides methods for circuit compression.
     """
 
     def __init__(
@@ -631,93 +621,6 @@ class QASClient:
                 raise TimeoutError(msg)
 
             time.sleep(poll_interval)
-
-    # Quantum Device Methods
-
-    def list_devices(self) -> list[dict]:
-        """
-        List available AWS Braket quantum devices
-
-        Returns:
-            List of device information dictionaries
-
-        Example:
-            >>> devices = client.list_devices()
-            >>> for device in devices:
-            ...     print(f"{device['name']}: {device['status']}")
-        """
-        response = self._request("GET", "/api/devices")
-        return response.get("devices", [])
-
-    def submit_circuit(
-        self,
-        circuit: str,
-        device_arn: str,
-        shots: int = 1000,
-        device_region: str | None = None,
-    ) -> dict:
-        """
-        Submit circuit for execution on quantum device
-
-        Args:
-            circuit: OpenQASM 2.0 circuit code
-            device_arn: AWS Braket device ARN
-            shots: Number of shots to execute
-            device_region: AWS region (extracted from ARN if not provided)
-
-        Returns:
-            Job information
-
-        Example:
-            >>> job = client.submit_circuit(
-            ...     circuit=my_circuit,
-            ...     device_arn="arn:aws:braket:::device/quantum-simulator/amazon/sv1",
-            ...     shots=1000
-            ... )
-        """
-        data = {
-            "openqasm": circuit,
-            "device_arn": device_arn,
-            "shots": shots,
-        }
-        if device_region:
-            data["device_region"] = device_region
-
-        return self._request("POST", "/api/submit", json=data)
-
-    def get_job_results(self, job_id: str) -> dict:
-        """
-        Get results from quantum circuit execution
-
-        Args:
-            job_id: AWS Braket job ID (ARN)
-
-        Returns:
-            Job results including counts and metadata
-
-        Example:
-            >>> results = client.get_job_results(job_arn)
-            >>> print(results['counts'])
-            {'000': 450, '111': 550}
-        """
-        return self._request("GET", f"/api/result/{job_id}")
-
-    def get_job_status(self, job_id: str) -> dict:
-        """
-        Get status of quantum circuit execution
-
-        Args:
-            job_id: AWS Braket job ID (ARN)
-
-        Returns:
-            Job status information
-
-        Example:
-            >>> status = client.get_job_status(job_arn)
-            >>> print(status['status'])
-            'COMPLETED'
-        """
-        return self._request("GET", f"/api/status/{job_id}")
 
 
 # Convenience functions for common workflows
