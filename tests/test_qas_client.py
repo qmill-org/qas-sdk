@@ -325,14 +325,14 @@ class TestSDKMethods:
         assert hasattr(client, "list_compression_jobs")
         assert hasattr(client, "wait_for_job")
 
-    def test_quantum_methods_exist(self) -> None:
-        """Test that quantum device methods exist with correct signatures"""
+    def test_legacy_quantum_methods_not_exposed(self) -> None:
+        """Compression SDK should not expose legacy quantum execution methods."""
         client = QASClient(base_url="https://test.example.com", access_token="token")
 
-        # Check methods exist
-        assert hasattr(client, "list_devices")
-        assert hasattr(client, "submit_circuit")
-        assert hasattr(client, "get_job_results")
+        assert not hasattr(client, "list_devices")
+        assert not hasattr(client, "submit_circuit")
+        assert not hasattr(client, "get_job_results")
+        assert not hasattr(client, "get_job_status")
 
     def test_auth_methods_exist(self) -> None:
         """Test that authentication methods exist"""

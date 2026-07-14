@@ -2,7 +2,7 @@
 QAS SDK - Python client for QAS Circuit Compression API
 
 A Python library for interacting with the QAS platform for quantum circuit
-compression using LUMI supercomputer and AWS Braket quantum devices.
+compression.
 """
 
 __version__ = "0.1.6"
